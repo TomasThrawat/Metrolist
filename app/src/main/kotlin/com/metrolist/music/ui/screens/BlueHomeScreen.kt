@@ -31,7 +31,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.innertube.models.SongItem
 import com.metrolist.music.LocalPlayerConnection
-import com.metrolist.music.extensions.toMediaMetadata
+import com.metrolist.music.models.toMediaMetadata
 import com.metrolist.music.playback.queues.YouTubeQueue
 import com.metrolist.music.ui.component.YouTubeListItem
 import com.metrolist.music.viewmodels.HomeViewModel

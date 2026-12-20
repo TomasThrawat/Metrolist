@@ -34,7 +34,7 @@ import com.metrolist.innertube.models.SongItem
 import com.metrolist.music.LocalNavController
 import com.metrolist.music.LocalPlayerConnection
 import com.metrolist.music.R
-import com.metrolist.music.extensions.toMediaMetadata
+import com.metrolist.music.models.toMediaMetadata
 import com.metrolist.music.playback.queues.YouTubeQueue
 import com.metrolist.music.ui.component.YouTubeListItem
 import com.metrolist.music.utils.SearchRoutes
