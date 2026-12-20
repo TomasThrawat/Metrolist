@@ -70,14 +70,41 @@ jobs:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
 
+      - name: Generate temporary release signing key
+        id: release-signing
+        run: |
+          KEYSTORE="$RUNNER_TEMP/metrolist-release.jks"
+          STORE_PASSWORD="$(openssl rand -hex 24)"
+          KEY_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt \
+            -storetype PKCS12 \
+            -keystore "$KEYSTORE" \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -alias metrolist-release \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Metrolist Temporary Release,O=Metrolist,C=US"
+          SIGNING_KEY="$(base64 -w 0 "$KEYSTORE")"
+          echo "::add-mask::$SIGNING_KEY"
+          echo "::add-mask::$STORE_PASSWORD"
+          echo "::add-mask::$KEY_PASSWORD"
+          {
+            echo "signing_key=$SIGNING_KEY"
+            echo "key_alias=metrolist-release"
+            echo "keystore_password=$STORE_PASSWORD"
+            echo "key_password=$KEY_PASSWORD"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Sign APK
         uses: ilharp/sign-android-release@v2.0.0
         with:
           releaseDir: app/build/outputs/apk/${{ matrix.variant }}/release/
-          signingKey: ${{ secrets.KEYSTORE }}
-          keyAlias: ${{ secrets.KEY_ALIAS }}
-          keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
+          signingKey: ${{ steps.release-signing.outputs.signing_key }}
+          keyAlias: ${{ steps.release-signing.outputs.key_alias }}
+          keyStorePassword: ${{ steps.release-signing.outputs.keystore_password }}
+          keyPassword: ${{ steps.release-signing.outputs.key_password }}
           buildToolsVersion: 36.0.0
 
       - name: Move signed APK
