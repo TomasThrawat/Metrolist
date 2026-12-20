@@ -36,8 +36,9 @@ import com.metrolist.music.ui.screens.playlist.TopPlaylistScreen
 import com.metrolist.music.ui.screens.podcast.OnlinePodcastScreen
 import com.metrolist.music.ui.screens.recognition.RecognitionHistoryScreen
 import com.metrolist.music.ui.screens.recognition.RecognitionScreen
-import com.metrolist.music.ui.screens.search.OnlineSearchResult
+import com.metrolist.music.ui.screens.search.BlueSearchResultScreen
 import com.metrolist.music.ui.screens.search.SearchScreen
+import com.metrolist.music.ui.screens.settings.AccountSettings
 import com.metrolist.music.ui.screens.settings.AiSettings
 import com.metrolist.music.ui.screens.settings.AndroidAutoSettings
 import com.metrolist.music.ui.screens.settings.AppearanceSettings
@@ -62,7 +63,7 @@ fun NavGraphBuilder.navigationBuilder(
     snackbarHostState: SnackbarHostState,
 ) {
     composable(Screens.Home.route) {
-        HomeScreen(snackbarHostState = snackbarHostState)
+        BlueHomeScreen(snackbarHostState = snackbarHostState)
     }
 
     composable(Screens.Search.route) { backStackEntry ->
@@ -90,7 +91,11 @@ fun NavGraphBuilder.navigationBuilder(
     }
 
     composable("account") {
-        AccountScreen(navController)
+        AccountSettings(
+            navController = navController,
+            onClose = { navController.popBackStack() },
+            latestVersionName = latestVersionName,
+        )
     }
 
     composable("new_release") {
@@ -145,9 +150,7 @@ fun NavGraphBuilder.navigationBuilder(
             fadeOut(tween(200))
         },
     ) { backStackEntry ->
-        OnlineSearchResult(
-            savedStateHandle = backStackEntry.savedStateHandle
-        )
+        BlueSearchResultScreen()
 
     }
 
