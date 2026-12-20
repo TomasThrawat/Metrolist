@@ -124,50 +124,18 @@ fun SearchScreen(
         }
     }
 
-    var searchSource by rememberEnumPreference(SearchSourceKey, SearchSource.ONLINE)
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
     }
     val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
 
     fun handleSearch(searchQuery: String) {
-        if (searchQuery.isEmpty()) {
-            return
-        }
-
+        if (searchQuery.isBlank()) return
         focusManager.clearFocus()
-
-        when (val parsedUrl = YouTubeUrlParser.parse(searchQuery)) {
-            is YouTubeUrlParser.ParsedUrl.Video -> {
-                playerConnection?.playQueue(
-                    YouTubeQueue(
-                        WatchEndpoint(videoId = parsedUrl.id),
-                    ),
-                )
-            }
-
-            is YouTubeUrlParser.ParsedUrl.Playlist -> {
-                navController.navigate("online_playlist/${parsedUrl.id}")
-            }
-
-            is YouTubeUrlParser.ParsedUrl.Album -> {
-                navController.navigate("album/MPREb_${parsedUrl.id}")
-            }
-
-            is YouTubeUrlParser.ParsedUrl.Artist -> {
-                navController.navigate("artist/${parsedUrl.id}")
-            }
-
-            null -> {
-                navController.navigate(SearchRoutes.resultRoute(searchQuery))
-            }
-        }
-
+        navController.navigate(SearchRoutes.resultRoute(searchQuery))
         if (!pauseSearchHistory) {
             coroutineScope.launch(Dispatchers.IO) {
-                database.query {
-                    insert(SearchHistory(query = searchQuery))
-                }
+                database.query { insert(SearchHistory(query = searchQuery)) }
             }
         }
     }
@@ -202,12 +170,7 @@ fun SearchScreen(
                                 if (query.text.isEmpty()) {
                                     Text(
                                         text =
-                                            stringResource(
-                                                when (searchSource) {
-                                                    SearchSource.LOCAL -> R.string.search_library
-                                                    SearchSource.ONLINE -> R.string.search_yt_music
-                                                },
-                                            ),
+                                            stringResource(R.string.search_yt_music),
                                         style =
                                             TextStyle(
                                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
@@ -237,28 +200,6 @@ fun SearchScreen(
                                     )
                                 }
                             }
-                            IconButton(
-                                onClick = {
-                                    searchSource =
-                                        if (searchSource == SearchSource.ONLINE) {
-                                            SearchSource.LOCAL
-                                        } else {
-                                            SearchSource.ONLINE
-                                        }
-                                },
-                            ) {
-                                Icon(
-                                    painter =
-                                        painterResource(
-                                            when (searchSource) {
-                                                SearchSource.LOCAL -> R.drawable.library_music
-                                                SearchSource.ONLINE -> R.drawable.language
-                                            },
-                                        ),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
                         }
                     }
                 },
@@ -285,30 +226,12 @@ fun SearchScreen(
                     .padding(top = paddingValues.calculateTopPadding())
                     .fillMaxSize(),
         ) {
-            when (searchSource) {
-                SearchSource.LOCAL -> {
-                    LocalSearchScreen(
-                        query = query.text,
-                        onDismiss = { navController.navigateUp() },
-                        pureBlack = pureBlack,
-                    )
-                }
-
-                SearchSource.ONLINE -> {
-                    OnlineSearchScreen(
-                        query = query.text,
-                        onQueryChange = { query = it },
-                        onSearch = onSearchFromSuggestion,
-                        onDismiss = { /* Don't dismiss when searching from suggestions */ },
-                        pureBlack = pureBlack,
-                    )
-                }
-            }
-
-            HideOnScrollFAB(
-                lazyListState = lazyListState,
-                icon = R.drawable.mic,
-                onClick = { navController.navigate("recognition") },
+            OnlineSearchScreen(
+                query = query.text,
+                onQueryChange = { query = it },
+                onSearch = onSearchFromSuggestion,
+                onDismiss = { /* Keep the field active while browsing suggestions */ },
+                pureBlack = pureBlack,
             )
         }
     }
