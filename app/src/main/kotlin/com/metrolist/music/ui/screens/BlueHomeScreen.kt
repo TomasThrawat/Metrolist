@@ -63,7 +63,7 @@ fun BlueHomeScreen(
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
             .distinctUntilChanged()
             .collect { index ->
-                if (index != null && index >= songs.size - 4) {
+                if (index != null && homePage?.continuation != null && index >= songs.size - 4) {
                     viewModel.loadMoreYouTubeItems(homePage?.continuation)
                 }
             }
